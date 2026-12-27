@@ -53,12 +53,12 @@ Ryzen 7, 16 GB RAM, Windows 11, gerechnet nur auf dem Prozessor:
 
 | | Demovideo (33 s) | Testvideo von mir (66 s) |
 |---|---|---|
-| Rechenzeit | 51 s | 109 s |
+| Rechenzeit | 45 s | 109 s |
 | Meldungen gefunden | 1 von 1 | 2 von 2 |
 | Falsche Wörter | 6 von 70 | nicht gezählt |
-| Redezeit bei der richtigen Person | 95 % | nur eine Stimme |
+| Redezeit bei der richtigen Person | 100 % | nur eine Stimme |
 
-Im Demovideo wird aus „innen hohl“ zum Beispiel „in den Hohl“, und „Ja, bitte“ fehlt ganz. Auf einem anderen Rechner können es ein, zwei Fehler mehr oder weniger sein. Die 95 % habe ich vor der letzten Änderung gemessen. Im Notebook sieht man den neuen Stand, dort sind es 100 %.
+Im Demovideo wird aus „innen hohl“ zum Beispiel „in den Hohl“, und „Ja, bitte“ fehlt ganz. Auf einem anderen Rechner können es ein, zwei Fehler mehr oder weniger sein.
 
 Beide Videos sind einfach: wenige Leute, gutes Licht, kaum Lärm. In einer echten Klasse klappt es schlechter. Auf Fotos aus echten Klassenzimmern findet die Regel für gehobene Hände nur 9 % der Meldungen, weil viele Kinder den Ellenbogen auf dem Tisch lassen. Mehr dazu steht in [`experiment/`](experiment/README.md).
 
