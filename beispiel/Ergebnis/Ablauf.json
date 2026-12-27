@@ -1,0 +1,35 @@
+{
+  "Ton: Transkript und Sprecher": {
+    "Einstellungen": {
+      "Fassung": 3,
+      "Aufnahme": 1150976,
+      "Whisper": "turbo",
+      "Sprache": "de",
+      "Sprecher": true,
+      "Personen": null
+    },
+    "Sekunden": 13.0,
+    "Versionen": {
+      "faster-whisper": "1.2.1",
+      "sherpa-onnx": "2.0.4",
+      "rtmlib": "0.0.16",
+      "onnxruntime": "1.32.0"
+    }
+  },
+  "Bild: gehobene Hände": {
+    "Einstellungen": {
+      "Aufnahme": 1150976,
+      "Pose": "s",
+      "Kacheln": 1,
+      "Bilder pro Sekunde": 3,
+      "Regel": "streng"
+    },
+    "Sekunden": 21.6,
+    "Versionen": {
+      "faster-whisper": "1.2.1",
+      "sherpa-onnx": "2.0.4",
+      "rtmlib": "0.0.16",
+      "onnxruntime": "1.32.0"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+1
+00:00:00,030 --> 00:00:01,960
+Sprecher 1: Warum schwimmt Holz auf dem Wasser?
+
+2
+00:00:04,590 --> 00:00:06,050
+Sprecher 3: Weil Holz leichter ist als Wasser.
+
+3
+00:00:06,230 --> 00:00:08,990
+Sprecher 3: Wenn man es unter Wasser drückt, kommt es immer wieder nach oben.
+
+4
+00:00:11,290 --> 00:00:12,220
+Sprecher 1: Sehr gut erklärt.
+
+5
+00:00:13,100 --> 00:00:16,400
+Sprecher 1: Und warum schwimmt ein Schiff, obwohl es aus Stahl ist?
+
+6
+00:00:21,020 --> 00:00:26,080
+Sprecher 2: Ein Schiff ist in den Hohl, deshalb verdrängt es sehr viel Wasser und das Wasser tritt es nach oben.
+
+7
+00:00:27,890 --> 00:00:28,700
+Sprecher 1: Genau das stimmt.
+
+8
+00:00:29,280 --> 00:00:31,900
+Sprecher 1: Nehmt jetzt bitte die Knete und formt ein kleines Boot.

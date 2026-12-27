@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bericht</title>
+<style>
+:root {
+  --tinte: #1c2733; --leise: #586673; --linie: #d5dde4; --feld: #eef2f5;
+  --blau: #173551;    /* Lehrkraft */
+  --gruen: #147d78;   /* alle anderen */
+  --orange: #d27a3c;  /* gehobene Hände */
+  --schild: Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1320px; padding: 28px 28px 80px; background: #fff; color: var(--tinte);
+       font: 16px/1.5 "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif; }
+h1 { margin: 0; font: 600 30px/1.2 var(--schild); }
+h2 { margin: 0 0 12px; font: 600 19px/1.3 var(--schild); }
+#kurz { margin: 4px 0 24px; color: var(--leise); }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--gruen); outline-offset: 2px; }
+
+/* Zeitachse */
+#zeitachse { position: relative; margin-bottom: 32px; cursor: pointer; }
+.spur { display: grid; grid-template-columns: 130px 1fr; align-items: center; height: 26px; }
+.spur b { overflow: hidden; padding-right: 12px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.bahn { position: relative; height: 14px; background: var(--feld); }
+.bahn i { position: absolute; top: 0; bottom: 0; min-width: 2px; border-radius: 2px; background: var(--gruen); }
+.bahn i:hover { filter: brightness(1.25); }
+.bahn i.lehrkraft { background: var(--blau); }
+.bahn i.hand { background: var(--orange); }
+.skala { height: 22px; color: var(--leise); font: 13px var(--schild); }
+.skala .bahn { background: none; }
+.skala span { position: absolute; transform: translateX(-50%); }
+#zeiger { position: absolute; top: 0; bottom: 22px; width: 2px; background: var(--tinte); pointer-events: none; }
+
+/* Links Video und Namen, rechts das Protokoll */
+main { display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; gap: 40px; align-items: start; }
+aside { position: sticky; top: 20px; }
+video, audio { display: block; width: 100%; margin-bottom: 8px; background: var(--tinte); }
+audio { background: none; }
+.hinweis { margin: 8px 0 24px; color: var(--leise); font-size: 14px; }
+.namen label { display: grid; grid-template-columns: 1fr 1.4fr; align-items: center; margin-bottom: 6px; }
+.namen input { min-width: 0; padding: 5px 8px; border: 1px solid var(--linie); border-radius: 3px; }
+#speichern { margin-top: 10px; padding: 9px 16px; border: 0; border-radius: 3px; background: var(--blau); color: #fff; cursor: pointer; }
+#speichern:disabled { background: var(--feld); color: var(--leise); cursor: default; }
+
+/* Protokoll. Pausen sind so hoch, wie sie lang sind: ein Strich pro Sekunde. */
+ol { margin: 0; padding: 0; list-style: none; }
+.rede, .hand { display: grid; grid-template-columns: 132px 124px 1fr; gap: 4px 12px; padding: 6px 10px 6px 12px; border-left: 4px solid var(--gruen); }
+.rede.lehrkraft { border-color: var(--blau); }
+.rede.jetzt { background: var(--feld); }
+.zeit { align-self: start; padding: 0; border: 0; background: none; color: var(--leise); font: 15px/1.6 var(--schild);
+        font-variant-numeric: tabular-nums; text-align: left; white-space: nowrap; cursor: pointer; }
+.zeit:hover { color: var(--tinte); text-decoration: underline; }
+.rede select { width: 100%; height: 26px; padding: 0; border: 0; background: none; cursor: pointer; }
+.text { border-radius: 2px; }
+.text:hover { box-shadow: 0 1px 0 var(--linie); }
+.text.unklar { color: var(--leise); font-style: italic; }
+.text.neu { background: #fdf0e4; }
+.hand { border-color: var(--orange); }
+.hand span { grid-column: 2 / 4; }
+.pause { display: flex; align-items: center; min-height: 7px; margin-left: 0; padding-left: 26px; color: var(--leise); font-size: 14px;
+         background: repeating-linear-gradient(var(--linie) 0 1px, transparent 1px 14px) 0 0 / 12px 100% no-repeat; }
+
+@media (max-width: 860px) {
+  body { padding: 16px; }
+  main { grid-template-columns: 1fr; gap: 24px; }
+  aside { position: static; }
+  .spur { grid-template-columns: 90px 1fr; }
+  .rede, .hand { grid-template-columns: 1fr 1fr; }
+  .text, .hand span { grid-column: 1 / 3; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titel"></h1>
+  <p id="kurz"></p>
+</header>
+
+<section id="zeitachse" aria-label="Zeitachse, zum Springen anklicken"></section>
+
+<main>
+  <aside>
+    <div id="medien"></div>
+    <p class="hinweis" id="medienhinweis"></p>
+    <h2>Namen</h2>
+    <div class="namen" id="namen"></div>
+    <button id="speichern" disabled>Transkript speichern</button>
+    <p class="hinweis">Falsch verstanden? Text oder Sprecher in der Zeile ändern und speichern. Danach die neue
+      <code>Transkript.csv</code> in den Ergebnisordner legen, die alte ersetzen und die Pipeline noch einmal starten.
+      Zeilen ohne Text fallen weg.</p>
+  </aside>
+  <section>
+    <h2>Protokoll</h2>
+    <ol id="protokoll"></ol>
+  </section>
+</main>
+
+<script>
+// Kommt aus steps/page.py. protokoll besteht aus [start, ende, art, wer, text].
+const DATEN = {"titel": "Unterricht", "lehrkraft": "Sprecher 1", "aufnahme": "../Unterricht.mp4", "kontrolle": "Vorschau.mp4", "protokoll": [[0.03, 1.96, "Rede", "Sprecher 1", "Warum schwimmt Holz auf dem Wasser?"], [1.96, 4.59, "Pause", "", ""], [4.59, 6.05, "Rede", "Sprecher 3", "Weil Holz leichter ist als Wasser."], [6.23, 8.99, "Rede", "Sprecher 3", "Wenn man es unter Wasser drückt, kommt es immer wieder nach oben."], [8.99, 11.29, "Pause", "", ""], [11.29, 12.22, "Rede", "Sprecher 1", "Sehr gut erklärt."], [12.22, 13.1, "Pause", "", ""], [13.1, 16.4, "Rede", "Sprecher 1", "Und warum schwimmt ein Schiff, obwohl es aus Stahl ist?"], [16.4, 21.02, "Pause", "", ""], [17.3, 20.0, "Meldung", "P1", "hebt die Hand"], [21.02, 26.08, "Rede", "Sprecher 2", "Ein Schiff ist in den Hohl, deshalb verdrängt es sehr viel Wasser und das Wasser tritt es nach oben."], [26.08, 27.89, "Pause", "", ""], [27.89, 28.7, "Rede", "Sprecher 1", "Genau das stimmt."], [28.7, 29.28, "Pause", "", ""], [29.28, 31.9, "Rede", "Sprecher 1", "Nehmt jetzt bitte die Knete und formt ein kleines Boot."]]};
+
+const id = (name) => document.getElementById(name);
+const neu = (art, klasse = "", text = "") => {
+  const element = document.createElement(art);
+  element.className = klasse;
+  element.textContent = text;  // nie innerHTML: Text aus dem Transkript darf kein Code werden
+  return element;
+};
+const zahl = (wert) => wert.toFixed(1).replace(".", ",");
+const uhr = (sekunden) => {
+  const zehntel = Math.round(sekunden * 10), minuten = Math.floor(zehntel / 600);
+  const rest = String(Math.floor(zehntel % 600 / 10)).padStart(2, "0") + "," + zehntel % 10;
+  return minuten < 60 ? `${minuten}:${rest}`
+    : `${Math.floor(minuten / 60)}:${String(minuten % 60).padStart(2, "0")}:${rest}`;
+};
+
+const rede = DATEN.protokoll.filter((e) => e[2] === "Rede");
+const haende = DATEN.protokoll.filter((e) => e[2] === "Meldung");
+let laenge = Math.max(...DATEN.protokoll.map((e) => e[1]));
+// Die Lehrkraft zuerst, dann nach Namen
+const sprecher = [...new Set(rede.map((e) => e[3]))].sort((a, b) =>
+  (b === DATEN.lehrkraft) - (a === DATEN.lehrkraft) || a.localeCompare(b, "de", { numeric: true }));
+const namen = Object.fromEntries(sprecher.map((s) => [s, s]));  // alter Name: neuer Name
+
+document.title = DATEN.titel;
+id("titel").textContent = DATEN.titel;
+function zeigeKurz() {
+  const stimmen = sprecher.filter((s) => s !== "Unbekannt").length;
+  id("kurz").textContent = `${uhr(Math.round(laenge)).replace(/,\d$/, "")} min, `
+    + `${stimmen} ${stimmen === 1 ? "Stimme" : "Stimmen"}`
+    + (DATEN.kontrolle ? `, ${haende.length} ${haende.length === 1 ? "Meldung" : "Meldungen"}` : "");
+}
+
+// Video und Kontrollvideo laufen gleichzeitig
+const film = neu(DATEN.kontrolle ? "video" : "audio");
+film.controls = true;
+film.src = DATEN.aufnahme;
+id("medien").append(film);
+let kontrolle = null, halt = null;
+if (DATEN.kontrolle) {
+  kontrolle = neu("video");
+  kontrolle.muted = true;
+  kontrolle.src = DATEN.kontrolle;
+  id("medien").append(kontrolle);
+}
+id("medienhinweis").textContent = "Eine Zeit im Protokoll anklicken, dann wird genau diese Stelle abgespielt.";
+film.addEventListener("error", () => {
+  id("medien").hidden = true;
+  id("medienhinweis").textContent = "Die Aufnahme wurde nicht gefunden, oder der Browser kann sie nicht abspielen. "
+    + "Das Protokoll funktioniert trotzdem.";
+});
+
+film.addEventListener("loadedmetadata", () => {
+  // Nach dem letzten Wort kann noch Stille kommen, zum Beispiel eine Gruppenarbeit
+  if (Number.isFinite(film.duration)) laenge = Math.max(laenge, film.duration);
+  zeigeKurz();
+  zeichneZeitachse();
+});
+
+function springe(start, ende = null) {
+  film.currentTime = start;
+  halt = ende;  // hier hört es wieder auf
+  film.play();
+}
+
+// Zeitachse
+function zeichneZeitachse() {
+  const achse = id("zeitachse");
+  achse.replaceChildren();
+  const spur = (name, stuecke) => {
+    const zeile = neu("div", "spur"), bahn = neu("div", "bahn");
+    zeile.append(neu("b", "", name), bahn);
+    for (const [start, ende, klasse, text] of stuecke) {
+      const balken = neu("i", klasse);
+      balken.style.left = start / laenge * 100 + "%";
+      balken.style.width = (ende - start) / laenge * 100 + "%";
+      balken.title = `${uhr(start)} bis ${uhr(ende)}  ${text}`;
+      bahn.append(balken);
+    }
+    achse.append(zeile);
+    return bahn;
+  };
+  const zeilen = [...document.querySelectorAll(".rede")];
+  for (const s of sprecher) {
+    const eigene = zeilen.filter((z) => z.querySelector("select").value === s);
+    spur(namen[s], eigene.map((z) => [z.start, z.ende, s === DATEN.lehrkraft ? "lehrkraft" : "", z.querySelector(".text").textContent]));
+  }
+  if (DATEN.kontrolle) spur("Meldungen", haende.map((h) => [h[0], h[1], "hand", h[3]]));
+  const skala = spur("", []);
+  skala.parentElement.className = "spur skala";
+  const schritt = [5, 10, 30, 60, 120, 300, 600].find((s) => laenge / s <= 12) || 1200;
+  for (let t = 0; t <= laenge; t += schritt) {
+    const marke = neu("span", "", uhr(t).replace(/,\d$/, ""));
+    marke.style.left = t / laenge * 100 + "%";
+    skala.append(marke);
+  }
+  const zeiger = neu("div");
+  zeiger.id = "zeiger";
+  achse.append(zeiger);
+  zeigeStelle();
+}
+id("zeitachse").addEventListener("click", (klick) => {
+  const bahn = document.querySelector(".bahn").getBoundingClientRect();
+  const anteil = (klick.clientX - bahn.left) / bahn.width;
+  if (anteil >= 0) springe(Math.min(anteil, 1) * laenge);
+});
+
+// Während das Video läuft: Strich auf der Zeitachse und aktuelle Zeile
+function zeigeStelle() {
+  const zeit = film.currentTime || 0;
+  if (halt !== null && zeit >= halt) film.pause();
+  const bahn = document.querySelector(".bahn"), zeiger = id("zeiger");
+  if (bahn && zeiger) zeiger.style.left = bahn.offsetLeft + Math.min(zeit / laenge, 1) * bahn.offsetWidth + "px";
+  for (const zeile of document.querySelectorAll(".rede")) {
+    zeile.classList.toggle("jetzt", zeit > 0 && zeile.start <= zeit && zeit < zeile.ende);
+  }
+  if (kontrolle && Math.abs(kontrolle.currentTime - zeit) > 0.4) kontrolle.currentTime = zeit;
+}
+function laufe() {
+  zeigeStelle();
+  if (!film.paused) requestAnimationFrame(laufe);
+}
+film.addEventListener("play", () => { kontrolle?.play(); laufe(); });
+film.addEventListener("pause", () => { kontrolle?.pause(); halt = null; });
+film.addEventListener("seeked", zeigeStelle);
+window.addEventListener("resize", zeigeStelle);
+
+// Protokoll
+let geaendert = false;
+function merkeAenderung() {
+  geaendert = true;
+  id("speichern").disabled = false;
+}
+for (const [start, ende, art, wer, text] of DATEN.protokoll) {
+  const zeile = neu("li", art === "Rede" ? "rede" : art === "Pause" ? "pause" : "hand");
+  if (art === "Pause") {
+    zeile.style.height = Math.min(ende - start, 12) * 14 + "px";
+    if (ende - start >= 1) zeile.textContent = zahl(ende - start) + " s Pause";
+    id("protokoll").append(zeile);
+    continue;
+  }
+  const zeit = neu("button", "zeit", `${uhr(start)} – ${uhr(ende)}`);
+  zeit.title = "Diese Stelle abspielen";
+  zeit.addEventListener("click", () => springe(Math.max(0, start - 0.1), ende + 0.1));
+  zeile.append(zeit);
+  if (art === "Meldung") {
+    zeile.append(neu("span", "", `${wer} hebt die Hand, ${zahl(ende - start)} s lang`));
+  } else {
+    zeile.start = start;
+    zeile.ende = ende;
+    zeile.classList.toggle("lehrkraft", wer === DATEN.lehrkraft);
+    const auswahl = neu("select"), inhalt = neu("span", "text", text);
+    auswahl.ariaLabel = "Wer redet";
+    for (const s of sprecher) auswahl.append(new Option(s, s, false, s === wer));
+    auswahl.addEventListener("change", () => {
+      zeile.classList.toggle("lehrkraft", auswahl.value === DATEN.lehrkraft);
+      merkeAenderung();
+      zeichneZeitachse();
+    });
+    inhalt.contentEditable = "plaintext-only";
+    inhalt.spellcheck = false;
+    inhalt.classList.toggle("unklar", text === "(unverständlich)");
+    inhalt.addEventListener("input", () => {
+      inhalt.classList.toggle("neu", inhalt.textContent !== text);
+      inhalt.classList.toggle("unklar", inhalt.textContent === "(unverständlich)");
+      merkeAenderung();
+    });
+    zeile.append(auswahl, inhalt);
+  }
+  id("protokoll").append(zeile);
+}
+
+// Namen ändern, zum Beispiel "Sprecher 1" in "Lehrkraft"
+for (const s of sprecher) {
+  const zeile = neu("label", "", s), feld = neu("input");
+  feld.value = s;
+  feld.addEventListener("input", () => {
+    namen[s] = feld.value.trim() || s;
+    for (const wahl of document.querySelectorAll(".rede option")) if (wahl.value === s) wahl.textContent = namen[s];
+    merkeAenderung();
+    zeichneZeitachse();
+  });
+  zeile.append(feld);
+  id("namen").append(zeile);
+}
+
+// Speichern im selben Format wie steps/tables.py: Semikolon und Kommazahlen
+function alsTabelle() {
+  const feld = (wert) => typeof wert === "number" ? String(wert).replace(".", ",")
+    : /[;"\n]/.test(wert) ? `"${wert.replaceAll('"', '""')}"` : wert;
+  const zeilen = [...document.querySelectorAll(".rede")].map((z) =>
+    [z.start, z.ende, namen[z.querySelector("select").value], z.querySelector(".text").textContent.trim()]);
+  return "\ufeff" + [["Start", "Ende", "Sprecher", "Text"], ...zeilen.filter((z) => z[3])]
+    .map((z) => z.map(feld).join(";")).join("\r\n") + "\r\n";
+}
+id("speichern").addEventListener("click", () => {
+  const link = neu("a");
+  link.href = URL.createObjectURL(new Blob([alsTabelle()], { type: "text/csv" }));
+  link.download = "Transkript.csv";
+  link.click();
+  geaendert = false;
+});
+window.addEventListener("beforeunload", (ereignis) => { if (geaendert) ereignis.preventDefault(); });
+
+zeigeKurz();
+zeichneZeitachse();
+</script>
+</body>
+</html>
